@@ -1,0 +1,28 @@
+scores_dir: data/scores
+labels_dir: data/labels
+predictors:
+  - dscript
+  - intrepppid
+  - peppi
+  - s2f
+  - plm_interact
+  - sprint
+validation:
+  - e_coli
+test:
+  - fly
+  - worm
+  - yeast
+  - l_donovani
+  - t_brucei
+  - t_cruzi
+beta: 0.5
+min_agreement: 1
+k:
+  - 1
+k_max: null
+plot_formats:
+  - png
+  - pdf
+log_k: false
+out_dir: results
