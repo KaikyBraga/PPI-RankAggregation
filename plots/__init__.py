@@ -1,6 +1,6 @@
 """Figures of the evaluation metrics, in the order of the report's evaluation section.
 
-    style.py                 palette, figure sizes and shared styling
+    style.py                 manuscript rcParams, Okabe-Ito palette, figure sizes, export
     a_positive_ordering.py   one @K metric compared across methods
     c_separation.py          ROC curves; AP bars; AUC bars
     d_filtering.py           PC by stage, TNR by stage, pairs kept by stage

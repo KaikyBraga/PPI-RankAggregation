@@ -54,11 +54,13 @@ def render_all(
 
     save(plot_roc_curves(roc, table), "roc_curves")
     save(plot_ranking_bars(table, "AP", baseline=phi, baseline_label=f"random (φ = {phi:.2f})",
-                           title="Average Precision by method", ylabel="Average Precision"), "ap_by_method")
+                           title="Average precision", ylabel="AP"), "ap_by_method")
     save(plot_ranking_bars(table, "AUC", baseline=0.5, baseline_label="random (0.5)",
-                           title="ROC-AUC by method", ylabel="ROC-AUC"), "auc_by_method")
-    save(plot_metric_by_stage(table, "PC", title="Positives kept by stage", ylabel="PC"), "pc_by_stage")
-    save(plot_metric_by_stage(table, "TNR", title="Negatives removed by stage", ylabel="TNR"), "tnr_by_stage")
+                           title="Area under the ROC curve", ylabel="ROC-AUC"), "auc_by_method")
+    save(plot_metric_by_stage(table, "PC", title="Positives kept by stage",
+                              ylabel="PC (fraction of positives kept)"), "pc_by_stage")
+    save(plot_metric_by_stage(table, "TNR", title="Negatives removed by stage",
+                              ylabel="TNR (fraction of negatives removed)"), "tnr_by_stage")
     save(plot_kept_pairs_by_stage(table), "kept_pairs_by_stage")
     return paths
 
