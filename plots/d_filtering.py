@@ -1,69 +1,53 @@
-"""Thresholds and filtering: one metric per figure, compared across pipeline stages."""
+"""Thresholds and filtering: one metric per panel, compared across pipeline stages."""
 
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from matplotlib.axes import Axes
+from matplotlib.patches import Patch
 
-from plots.style import (
-    FIG_WIDE,
-    PALETTE,
-    baseline_line,
-    display_name,
-    legend_below,
-    new_figure,
-    style_axes,
-    styled,
-    thousands,
-)
+from plots.style import baseline_line, display_name, thousands
 
 STAGES = ["threshold", "consensus", "final"]
+KEPT_PAIRS_LEGEND = [
+    Patch(facecolor="#BBBBBB", edgecolor="black", linewidth=0.5, label="positives kept (VP)"),
+    Patch(facecolor="white", edgecolor="#555555", hatch="////", linewidth=0.5, label="negatives kept (FP)"),
+]
 
 
-@styled
-def plot_metric_by_stage(table: pd.DataFrame, metric: str, *, title: str, ylabel: str):
+def draw_metric_by_stage(ax: Axes, table: pd.DataFrame, metric: str, styles: dict[str, dict]) -> None:
     """Bars of one filtering metric for every threshold tau_i, the consensus and the final list."""
-    rows, names = _stage_rows(table)
-    x = np.arange(len(names))
-
-    fig, ax = new_figure(FIG_WIDE)
-    bars = ax.bar(x, rows[metric], width=0.62, color=PALETTE["positive"], edgecolor="black", linewidth=0.6)
-    ax.bar_label(bars, fmt="%.2f", fontsize=8.5, padding=2)
-    _stage_ticks(ax, x, names)
+    for x, (name, value) in enumerate(zip(*_stage_rows(table, metric))):
+        bar = ax.bar(x, value, width=0.7, color=styles[name]["color"], edgecolor="black", linewidth=0.5,
+                     label=name)
+        ax.bar_label(bar, fmt="%.2f", fontsize=7, padding=1.5)
+    ax.set_xticks([])
     ax.set_ylim(0, 1.1)
     ax.set_yticks(np.linspace(0, 1, 6))
-    style_axes(ax, title=title, xlabel="", ylabel=ylabel)
-    return fig, ax
+    ax.grid(axis="y")
 
 
-@styled
-def plot_kept_pairs_by_stage(table: pd.DataFrame, title: str = "Pairs kept by stage"):
-    """How many pairs each stage keeps, split into positives (VP) and negatives (FP)."""
-    rows, names = _stage_rows(table)
-    x = np.arange(len(names))
-    n_pos = int(rows["VP"].iloc[0] + rows["FN"].iloc[0])
+def draw_kept_pairs_by_stage(ax: Axes, table: pd.DataFrame, styles: dict[str, dict]) -> None:
+    """How many pairs each stage keeps: positives (VP) solid, negatives (FP) hatched on top."""
+    names, vp = _stage_rows(table, "VP")
+    _, fp = _stage_rows(table, "FP")
+    _, fn = _stage_rows(table, "FN")
+    n_pos = int(vp[0] + fn[0])
 
-    fig, ax = new_figure(FIG_WIDE)
-    ax.bar(x, rows["VP"], width=0.62, color=PALETTE["positive"], edgecolor="black", linewidth=0.6,
-           label="positives kept (VP)")
-    top = ax.bar(x, rows["FP"], width=0.62, bottom=rows["VP"], color="white", edgecolor=PALETTE["negative"],
-                 hatch="////", linewidth=0.6, label="negatives kept (FP)")
-    ax.bar_label(top, labels=[f"{int(n):,}" for n in rows["VP"] + rows["FP"]], fontsize=8.5, padding=2)
-    baseline_line(ax, n_pos, label=f"all positives ($n_+$ = {n_pos:,})")
+    for x, (name, kept_pos, kept_neg) in enumerate(zip(names, vp, fp)):
+        color = styles[name]["color"]
+        ax.bar(x, kept_pos, width=0.7, color=color, edgecolor="black", linewidth=0.5, label=name)
+        ax.bar(x, kept_neg, width=0.7, bottom=kept_pos, color="white", edgecolor=color, hatch="////",
+               linewidth=0.5)
+    baseline_line(ax, n_pos, label="all positives ($n_+$)")
 
-    _stage_ticks(ax, x, names)
+    ax.set_xticks([])
     thousands(ax.yaxis)
-    ax.set_ylim(0, max((rows["VP"] + rows["FP"]).max(), n_pos) * 1.12)
-    style_axes(ax, title=title, xlabel="", ylabel="Number of pairs")
-    legend_below(fig, ax, ncol=3)
-    return fig, ax
+    ax.set_ylim(0, max((vp + fp).max(), n_pos) * 1.08)
+    ax.grid(axis="y")
 
 
-def _stage_rows(table: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+def _stage_rows(table: pd.DataFrame, metric: str) -> tuple[list[str], np.ndarray]:
     rows = table[table["object"].isin(STAGES)]
-    return rows, [display_name(r.object, r.predictor) for r in rows.itertuples()]
-
-
-def _stage_ticks(ax, x, names) -> None:
-    ax.set_xticks(x, [name.replace(" (τ)", "\n(τ)") for name in names])
-    ax.tick_params(axis="x", length=0, labelsize=8 if len(names) > 6 else 9)
+    return [display_name(r.object, r.predictor) for r in rows.itertuples()], rows[metric].to_numpy()
