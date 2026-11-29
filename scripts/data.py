@@ -1,6 +1,3 @@
-
-"""Input and output utilities for the PPI prediction pipeline."""
-
 from __future__ import annotations
 
 import hashlib
@@ -17,15 +14,10 @@ PAIR = ("p1", "p2")
 PREDICTION_COLUMNS = (*PAIR, "score")
 LABEL_COLUMNS = (*PAIR, "label")
 
-
-# --- Predictions ----------------------------------------------------------------
-
-
 def load_predictions(
     inputs: Iterable[str | Path],
     exclude: Iterable[str | Path] = (),
 ) -> tuple[dict[str, pd.DataFrame], list[Path]]:
-    """Load predictor CSVs, using each filename as its predictor name."""
     files = _resolve_input_files(inputs, exclude)
     predictions = {}
 
@@ -40,9 +32,7 @@ def load_predictions(
 
     return predictions, files
 
-
 def read_predictor_csv(path: str | Path) -> pd.DataFrame:
-    """Read predictions, canonicalize pairs and keep the highest duplicate score."""
     path = Path(path)
     df = _read_csv(path, PREDICTION_COLUMNS)
 
@@ -67,11 +57,9 @@ def read_predictor_csv(path: str | Path) -> pd.DataFrame:
 
     return df.reset_index(drop=True)
 
-
 def build_score_matrix(
     predictions: Mapping[str, pd.DataFrame],
 ) -> pd.DataFrame:
-    """Build a pair-by-predictor score matrix using the union of candidate pairs."""
     if not predictions:
         raise ValueError("No predictor results provided.")
 
@@ -94,12 +82,7 @@ def build_score_matrix(
 
     return scores
 
-
-# --- Ground truth ---------------------------------------------------------------
-
-
 def load_labels(path: str | Path) -> pd.Series:
-    """Load binary ground-truth labels indexed by canonical protein pairs."""
     path = Path(path)
     df = _read_csv(path, LABEL_COLUMNS)
 
@@ -121,15 +104,10 @@ def load_labels(path: str | Path) -> pd.Series:
 
     return df.drop_duplicates(PAIR).set_index(list(PAIR))["label"]
 
-
-# --- Outputs --------------------------------------------------------------------
-
-
 def write_ranking(ranking: pd.DataFrame, path: str | Path) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     ranking.to_csv(path, index=False)
-
 
 def write_json(content: dict[str, Any], path: str | Path) -> None:
     path = Path(path)
@@ -139,9 +117,7 @@ def write_json(content: dict[str, Any], path: str | Path) -> None:
         encoding="utf-8",
     )
 
-
 def sha256(path: str | Path) -> str:
-    """Calculate the SHA-256 checksum of a file."""
     digest = hashlib.sha256()
 
     with Path(path).open("rb") as file:
@@ -150,20 +126,13 @@ def sha256(path: str | Path) -> str:
 
     return digest.hexdigest()
 
-
 def file_hashes(files: Iterable[str | Path]) -> dict[str, str]:
-    """Return SHA-256 checksums for multiple files."""
     return {str(path): sha256(path) for path in map(Path, files)}
-
-
-# --- Internal helpers -----------------------------------------------------------
-
 
 def _resolve_input_files(
     inputs: Iterable[str | Path],
     exclude: Iterable[str | Path] = (),
 ) -> list[Path]:
-    """Resolve CSV files from input paths, excluding specified files."""
     excluded = {Path(path).resolve() for path in exclude}
     files = []
 
@@ -187,9 +156,7 @@ def _resolve_input_files(
 
     return files
 
-
 def _read_csv(path: Path, columns: tuple[str, ...]) -> pd.DataFrame:
-    """Read a CSV and validate its required columns and protein identifiers."""
     df = pd.read_csv(path, dtype={"p1": str, "p2": str})
     df.columns = df.columns.str.strip()
 
@@ -208,9 +175,7 @@ def _read_csv(path: Path, columns: tuple[str, ...]) -> pd.DataFrame:
 
     return df
 
-
 def _canonical_pairs(df: pd.DataFrame) -> pd.DataFrame:
-    """Ensure p1 <= p2 for every undirected protein pair."""
     swap = df["p1"] > df["p2"]
     result = df.copy()
 

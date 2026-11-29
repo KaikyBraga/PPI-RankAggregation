@@ -17,9 +17,12 @@ test:
   - t_brucei
   - t_cruzi
 beta: 0.5
-min_agreement: 1
 k:
-  - 1
+  - 10
+  - 50
+  - 100
+  - 500
+  - 1000
 k_max: null
 plot_formats:
   - png

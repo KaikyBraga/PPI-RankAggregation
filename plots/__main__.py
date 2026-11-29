@@ -1,11 +1,3 @@
-"""Command line interface.
-
-    python -m plots --metrics-dir DIR [DIR ...] --out FIGURES_DIR [--log-k]
-
-Each DIR is the --out directory of ``python -m metrics`` for one organism; the folder name is the
-organism. Names passed to ``--validation`` are marked as the validation organism.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -18,15 +10,12 @@ import numpy as np
 import pandas as pd
 
 from metrics.__main__ import AT_K_FILENAME, METRICS_FILENAME, ROC_FILENAME
-from plots.a_positive_ordering import METRIC_LABELS, draw_metric_at_k
-from plots.c_separation import draw_ranking_bars, draw_roc_curves
-from plots.d_filtering import KEPT_PAIRS_LEGEND, draw_kept_pairs_by_stage, draw_metric_by_stage
+from plots.positive_ordering import METRIC_LABELS, draw_metric_at_k
+from plots.separation import draw_ranking_bars, draw_roc_curves
 from plots.grid import Panel, plot_grid
 from plots.style import save_figure
 
-
 def render_all(panels: dict[str, Panel], out_dir: str | Path, log_k: bool = False) -> list[Path]:
-    """Write every figure, one panel per organism, to ``out_dir`` and return the written files."""
     out_dir = Path(out_dir)
     paths: list[Path] = []
 
@@ -51,18 +40,10 @@ def render_all(panels: dict[str, Panel], out_dir: str | Path, log_k: bool = Fals
          lambda ax, panel, styles: draw_ranking_bars(ax, panel.table, "AUC", styles, baseline=0.5,
                                                      baseline_label="random (0.5)"),
          title="Area under the ROC curve", xlabel="", ylabel="", sharey=True)
-    save("pc_by_stage", lambda ax, panel, styles: draw_metric_by_stage(ax, panel.table, "PC", styles),
-         title="Positives kept by stage", xlabel="", ylabel="", sharey=True)
-    save("tnr_by_stage", lambda ax, panel, styles: draw_metric_by_stage(ax, panel.table, "TNR", styles),
-         title="Negatives removed by stage", xlabel="", ylabel="", sharey=True)
-    save("kept_pairs_by_stage", lambda ax, panel, styles: draw_kept_pairs_by_stage(ax, panel.table, styles),
-         title="Pairs kept by stage", xlabel="", ylabel="Number of pairs", extra_legend=KEPT_PAIRS_LEGEND)
     return paths
-
 
 def _prevalence(panel: Panel) -> float:
     return float(panel.table["prevalence"].iloc[0])
-
 
 def _at_k_baseline(panel: Panel, metric: str) -> tuple[float | np.ndarray, str]:
     phi = _prevalence(panel)
@@ -74,7 +55,6 @@ def _at_k_baseline(panel: Panel, metric: str) -> tuple[float | np.ndarray, str]:
         "FPR": (random_k, "random (K/N)"),
     }[metric]
 
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="plots", description="Plot the metrics written by 'python -m metrics'.")
     parser.add_argument("--metrics-dir", nargs="+", required=True,
@@ -83,7 +63,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--validation", nargs="*", default=[], help="organisms calibrated on, marked on the panels")
     parser.add_argument("--log-k", action="store_true", help="logarithmic K axis")
     return parser
-
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
@@ -106,7 +85,6 @@ def main(argv: list[str] | None = None) -> int:
     paths = render_all(panels, args.out, args.log_k)
     logging.info("%d figures written to %s", len(paths), args.out)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

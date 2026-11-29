@@ -1,27 +1,27 @@
 {
   "thresholds": {
     "dscript": 0.5119880437850952,
-    "intrepppid": 0.7979248762130737,
+    "intrepppid": 0.8274869918823242,
     "peppi": -2.157,
     "s2f": 78.0,
     "plm_interact": 0.893121,
-    "sprint": 1.62592
+    "sprint": 1.62826
   },
   "beta": 0.5,
   "calibration": {
     "dscript": {
       "threshold": 0.5119880437850952,
-      "f_beta": 0.7526263952724884,
-      "precision": 0.8963831867057673,
+      "f_beta": 0.7511467889908257,
+      "precision": 0.8937621832358674,
       "recall": 0.4585,
-      "n_selected": 1023
+      "n_selected": 1026
     },
     "intrepppid": {
-      "threshold": 0.7979248762130737,
-      "f_beta": 0.7085843373493976,
-      "precision": 0.8112068965517242,
-      "recall": 0.4705,
-      "n_selected": 1160
+      "threshold": 0.8274869918823242,
+      "f_beta": 0.7066993464052288,
+      "precision": 0.8398058252427184,
+      "recall": 0.4325,
+      "n_selected": 1030
     },
     "peppi": {
       "threshold": -2.157,
@@ -39,17 +39,17 @@
     },
     "plm_interact": {
       "threshold": 0.893121,
-      "f_beta": 0.7465091299677765,
-      "precision": 0.8164464023494861,
+      "f_beta": 0.7437132156233278,
+      "precision": 0.8122717311906501,
       "recall": 0.556,
-      "n_selected": 1362
+      "n_selected": 1369
     },
     "sprint": {
-      "threshold": 1.62592,
-      "f_beta": 0.57149885208265,
-      "precision": 0.546881129854845,
-      "recall": 0.697,
-      "n_selected": 2549
+      "threshold": 1.62826,
+      "f_beta": 0.5669220736876427,
+      "precision": 0.5418776782236073,
+      "recall": 0.6955,
+      "n_selected": 2567
     }
   },
   "provenance": {
@@ -57,15 +57,15 @@
       "e_coli"
     ],
     "scores": {
-      "data\\scores\\dscript\\e_coli.csv": "58b822559484efeeb3952cb9d3a443a85b4af5d054749a5280b829174a196157",
-      "data\\scores\\intrepppid\\e_coli.csv": "21b27e3c132796cf9b479321ee5ec13ba82f7fcb64f38c8285c1659048c599cc",
-      "data\\scores\\peppi\\e_coli.csv": "3c055c72b7815748e95d5e10ac77dba44e4b79d90bbdef2a870f2f900aeb2965",
-      "data\\scores\\s2f\\e_coli.csv": "ab57908968bba59744e6d4e534134f0881d0dc61cf5a5fb9ab8cd8823062f1df",
-      "data\\scores\\plm_interact\\e_coli.csv": "e96dd7242bcab7604209146968c71fc091032425c7f63a10cf73120b077cf2e9",
-      "data\\scores\\sprint\\e_coli.csv": "fe010dae14b18141a0683d809faa423d5ed34f8d559f0afcb9431aa5b5ed51ce"
+      "data\\scores\\dscript\\e_coli.csv": "dc0ee0d55d78e597a246c3ec03ed48c322f6781da2e2fdca8f3a9f4b62397762",
+      "data\\scores\\intrepppid\\e_coli.csv": "011477af1eb8a66173654b8876ed1b1092200bf8a8d651518be5ae2bc84c7ef8",
+      "data\\scores\\peppi\\e_coli.csv": "bfe42781bafe280a78f32796e93ebb127a328a41a8e0c63bc3b0c2d98cf6e3c5",
+      "data\\scores\\s2f\\e_coli.csv": "07ec9c905a374f3e5f219f226c4567fdc515bcc520923d8c8203b326c10b0f30",
+      "data\\scores\\plm_interact\\e_coli.csv": "18c1a99038edfc64aa87316abe41e3c089f6dbf1ce4d509441003dcd72d8f563",
+      "data\\scores\\sprint\\e_coli.csv": "a824bc0f28fdff6eab7fa5d66a7f41a1f9e16f5c6eb45798ab8c970d38ebbf37"
     },
     "labels": {
-      "data\\labels\\e_coli.csv": "4b89aff930916048f090590bb64e83bf11eecd45da790de31aec20480bc4a38e"
+      "data\\labels\\e_coli.csv": "1325f4c614210ea65c0bcccc4cf05a80e54e25a369eb824393b417f271776420"
     }
   }
 }

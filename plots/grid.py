@@ -1,5 +1,3 @@
-"""One figure per plot type, with one panel per organism."""
-
 from __future__ import annotations
 
 from typing import Callable, Iterable, NamedTuple
@@ -10,15 +8,12 @@ from matplotlib.figure import Figure
 
 from plots.style import display_name, method_styles, new_grid, organism_title, shared_legend, styled
 
-
 class Panel(NamedTuple):
-    """The three tables written by ``python -m metrics`` for one organism."""
 
     table: pd.DataFrame
     roc: pd.DataFrame
     at_k: pd.DataFrame
     validation: bool = False
-
 
 @styled
 def plot_grid(
@@ -32,7 +27,6 @@ def plot_grid(
     row_height: float = 2.1,
     extra_legend: Iterable = (),
 ) -> Figure:
-    """Call ``draw`` once per organism; every panel uses the same colour for the same method."""
     fig, axes, slot = new_grid(len(panels), row_height=row_height, sharey=sharey)
     names = [display_name(r.object, r.predictor) for p in panels.values() for r in p.table.itertuples()]
     styles = method_styles(dict.fromkeys(names))
